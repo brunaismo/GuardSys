@@ -1,27 +1,30 @@
+
 import os
 import stat
 
+
 def check_directory_permissions(path):
     try:
-        permissions = os.stat(path).st_mode
+        permissions = os.lstat(path).st_mode
     except OSError:
         return "UNKNOWN"
 
     if not stat.S_ISDIR(permissions):
-            return "UNKNOWN"
+        return "UNKNOWN"
 
     permission_bits = stat.S_IMODE(permissions)
 
     return oct(permission_bits)
 
+
 def classify_directory_permissions(path):
     try:
-        permissions = os.stat(path).st_mode
+        permissions = os.lstat(path).st_mode
     except OSError:
         return "UNKNOWN"
 
     if not stat.S_ISDIR(permissions):
-            return "UNKNOWN"
+        return "UNKNOWN"
 
     permission_bits = stat.S_IMODE(permissions)
 
@@ -34,3 +37,21 @@ def classify_directory_permissions(path):
         return "WARN"
 
     return "PASS"
+
+
+def classify_file_permissions(path):
+    try:
+        permissions = os.lstat(path).st_mode
+    except OSError:
+        return "UNKNOWN"
+
+    if not stat.S_ISREG(permissions):
+        return "UNKNOWN"
+
+    permission_bits = stat.S_IMODE(permissions)
+
+    if permission_bits & stat.S_IWOTH:
+        return "WARN"
+
+    return "PASS"
+
