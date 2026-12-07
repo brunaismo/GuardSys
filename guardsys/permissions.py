@@ -38,6 +38,17 @@ def classify_directory_permissions(path):
 
     return "PASS"
 
+def check_file_permissions(path):
+    try:
+        permissions = os.lstat(path).st_mode
+    except OSError:
+        return "UNKNOWN"
+
+    if not stat.S_ISREG(permissions):
+        return "UNKNOWN"
+
+    permission_bits = stat.S_IMODE(permissions)
+    return oct(permission_bits)
 
 def classify_file_permissions(path):
     try:
