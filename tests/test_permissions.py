@@ -1,7 +1,7 @@
 import os
 import stat
 
-from guardsys.permissions import check_directory_permissions, classify_directory_permissions, classify_file_permissions
+from guardsys.permissions import check_directory_permissions, classify_directory_permissions, classify_file_permissions, check_file_permissions
 
 def test_normal_permissions_return_pass(tmp_path):
     path = tmp_path / "normal"
@@ -57,6 +57,13 @@ def test_normal_file_permissions_return_pass(tmp_path):
 
     assert classify_file_permissions(file_path) == "PASS"
 
+def test_check_file_permissions_returns_octal(tmp_path):
+    file_path = tmp_path / "normal.txt"
+    file_path.write_text("test")
+    os.chmod(file_path, 0o644)
+
+    assert check_file_permissions(file_path) == "0o644"
+
 def test_world_writable_file_returns_warn(tmp_path):
     file_path = tmp_path / "writable.txt"
     file_path.write_text("test")
@@ -69,11 +76,22 @@ def test_nonexistent_file_returns_unknown(tmp_path):
 
     assert classify_file_permissions(file_path) == "UNKNOWN"
 
+def test_check_nonexistent_file_returns_unknown(tmp_path):
+    file_path = tmp_path / "doesnt_exist.txt"
+
+    assert check_file_permissions(file_path) == "UNKNOWN"
+
 def test_directory_path_returns_unknown(tmp_path):
     directory = tmp_path / "directory"
     directory.mkdir()
 
     assert classify_file_permissions(directory) == "UNKNOWN"
+
+def test_check_directory_path_returns_unknown(tmp_path):
+    directory = tmp_path / "directory"
+    directory.mkdir()
+
+    assert check_file_permissions(directory) == "UNKNOWN"
 
 def test_symbolic_link_returns_unknown(tmp_path):
     file_path = tmp_path / "original.txt"
@@ -91,3 +109,4 @@ def test_symbolic_link_returns_unknown(tmp_path):
     assert classify_file_permissions(file_link) == "UNKNOWN"
     assert check_directory_permissions(directory_link) == "UNKNOWN"
     assert classify_directory_permissions(directory_link) == "UNKNOWN"
+    assert check_file_permissions(file_link) == "UNKNOWN"
