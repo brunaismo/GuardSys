@@ -1,0 +1,51 @@
+import os
+import stat
+
+from guardsys.permissions import check_directory_permissions, classify_directory_permissions
+
+def test_normal_permissions_return_pass(tmp_path):
+    path = tmp_path / "normal"
+
+    path.mkdir()
+    os.chmod(path, 0o755)
+
+    assert classify_directory_permissions(path) == "PASS"
+
+def test_group_write_without_sticky_bit_returns_warn(tmp_path):
+    path = tmp_path / "group_write"
+
+    path.mkdir()
+    os.chmod(path, 0o775)
+
+    assert classify_directory_permissions(path) == "WARN"
+
+def test_other_write_with_sticky_bit_returns_pass(tmp_path):
+    path = tmp_path / "shared"
+
+    path.mkdir()
+    os.chmod(path, 0o1777)
+
+    assert classify_directory_permissions(path) == "PASS"
+
+def test_nonexistent_directory_returns_unknown(tmp_path):
+    path = tmp_path / "doesnt_exist"
+
+    assert classify_directory_permissions(path) == "UNKNOWN"
+
+def test_nonexistent_directory_permissions_returns_unknown(tmp_path):
+    path = tmp_path / "doesnt_exist"
+
+    assert check_directory_permissions(path) == "UNKNOWN"
+
+def test_file_path_returns_unknown(tmp_path):
+    file_path = tmp_path / "regular_path"
+    file_path.write_text("test")
+
+    assert classify_directory_permissions(file_path) == "UNKNOWN"
+
+def test_regular_file_returns_unknown(tmp_path):
+    file_path = tmp_path / "regular_path"
+    file_path.write_text("test")
+
+    assert check_directory_permissions(file_path) == "UNKNOWN"
+    assert classify_directory_permissions(file_path) == "UNKNOWN"
